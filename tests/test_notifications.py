@@ -27,6 +27,7 @@ def count(client, owner, auth):
     response = client.get(f'/messages/{owner}/count', headers=auth)
     assert response.status_code == 200
     assert response.headers['Cache-Control'] == 'no-store'
+    assert len(response.content) == 256
     assert set(response.json()) == {'pending_count', 'revision'}
     return response.json()
 

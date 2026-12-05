@@ -16,6 +16,25 @@ with a 15-minute default and custom intervals. No external push provider is need
 member removal and voluntary departure. Each membership change rotates every
 current sender's keys; distributions use the existing encrypted pairwise sessions.
 
+## Chat traffic privacy
+
+Updated Android clients require the authenticated `carriex-cover-v1` WebSocket
+subprotocol. On each open connection the app and relay send one 1,024-byte binary
+frame every 200 ms. Random padding fills short fragments and idle slots. Chat
+requests, responses and events share those slots. Existing relay access rules,
+durable queues and end-to-end message encryption apply to this transport.
+
+The fixed cadence uses about 35 MiB per client connection per hour across both
+directions before network overhead. Production connections need TLS. Reverse
+proxies must forward the WebSocket upgrade and frame stream. The protection
+reduces size and timing signals for a passive observer of the TLS link. IP
+addresses, connection lifetimes and network variation remain visible. The relay
+and any TLS terminator are inside the trust boundary, and the relay still handles
+sender, recipient and delivery timing. Older clients continue to use legacy
+endpoints without the cover stream. Successful background count polls return
+a fixed 256-byte JSON body separately from the chat connection.
+[Protected relay transport specification](docs/cover-transport.md).
+
 ## Message storage
 
 The server saves opaque encrypted messages in `messages.sqlite3` inside its

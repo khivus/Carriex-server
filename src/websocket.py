@@ -4,12 +4,13 @@ import time
 from threading import Lock
 import secrets
 
-from flask import Response, current_app, g, request
+from flask import Response, g, jsonify, request
 
 from src.auth import valid_user_id
 from src.auth import store as auth_store
 from src.security import checked_json, throttled
 from src.socket_limits import BoundedServer
+from src.cover_transport import PROTOCOL, run as run_cover
 
 from src.store import (
     acknowledge_messages,
@@ -57,12 +58,27 @@ def register_websocket(app):
             return []
 
     @app.route("/ws/<user_id>", websocket=True)
-    def websocket(user_id):
+    @app.route("/ws/cover/<user_id>", websocket=True, defaults={"protected": True})
+    def websocket(user_id, protected=False):
         # Authentication and path ownership were checked before the upgrade.
-        ws = BoundedServer(request.environ, app.config, **app.config["SOCK_SERVER_OPTIONS"])
+        options = dict(app.config["SOCK_SERVER_OPTIONS"])
+        environ, limits = request.environ, app.config
+        if protected:
+            offered = request.headers.get("Sec-WebSocket-Protocol", "").split(",")
+            if PROTOCOL not in {value.strip() for value in offered}:
+                return jsonify(error="Protected WebSocket subprotocol is required"), 426
+            environ, limits = dict(environ), dict(limits)
+            # simple-websocket otherwise negotiates permessage-deflate by default.
+            environ.pop("HTTP_SEC_WEBSOCKET_EXTENSIONS", None)
+            options.update(subprotocols=[PROTOCOL], ping_interval=None, max_message_size=1024)
+            limits["WS_MESSAGE_RATE"] = app.config["WS_COVER_FRAME_RATE"]
+        ws = BoundedServer(environ, limits, **options)
         user_id = g.user_id
         ws.auth_expires_at = g.auth_expires_at
         ws.auth_header = request.headers.get("Authorization", "")
+        if protected:
+            run_cover(app, ws, user_id, request.environ)
+            return SocketResponse(ws.mode)
         add_websocket(user_id, ws)
 
         try:

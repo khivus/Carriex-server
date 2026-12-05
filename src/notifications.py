@@ -54,7 +54,10 @@ def pending_count(user_id):
     count, revision = group_count(user_id)
     result["pending_count"] += count
     result["revision"] = max(result["revision"], revision)
-    return jsonify(result), 200
+    response = jsonify(result)
+    # Keep the count-only poller's response length independent of count and revision.
+    response.set_data(response.get_data().ljust(256, b" "))
+    return response
 
 
 def register_notifications(app):

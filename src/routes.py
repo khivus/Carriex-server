@@ -128,7 +128,8 @@ def read_messages(user_id):
 @api.route("/health", methods=["GET"])
 def health():
     """GET /health"""
-    return jsonify(status="alive", compatibility=COMPATIBILITY, version=__version__), 200
+    return jsonify(status="alive", compatibility=COMPATIBILITY, version=__version__,
+                   cover_transport="carriex-cover-v1"), 200
 
 
 @api.get("/diagnostics")

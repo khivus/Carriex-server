@@ -276,7 +276,8 @@ def send_event(recipient, event):
             from src.auth import store as auth_store
             if auth_store().session(ws.auth_header) is None:
                 raise TimeoutError("Session revoked")
-            ws.send(json.dumps(event))
+            if ws.send(json.dumps(event)) is False:
+                continue
             handed_to_socket = True
         except Exception:
             remove_websocket(recipient, ws)
