@@ -6,6 +6,11 @@ All notable changes are recorded here. Versions follow Semantic Versioning.
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-13
+
+### Chat transport
+- Support fixed-rate protected chat for Android 1.13 (code 14). Older clients with codes 10-13 remain supported.
+
 ### Startup and configuration
 - Refresh changed locked runtime dependencies from native launchers after a pull;
   report a missing gevent dependency with a repair command before changing identity.
