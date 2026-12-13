@@ -6,6 +6,11 @@ All notable changes are recorded here. Versions follow Semantic Versioning.
 
 ## [Unreleased]
 
+## [0.8.2] - 2026-12-13
+
+### Compatibility
+- Allow Android 1.13.2 (code 16) to connect while retaining support for older clients.
+
 ## [0.8.1] - 2026-12-13
 
 ### Compatibility
