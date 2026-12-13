@@ -6,6 +6,11 @@ All notable changes are recorded here. Versions follow Semantic Versioning.
 
 ## [Unreleased]
 
+## [0.8.1] - 2026-12-13
+
+### Compatibility
+- Allow Android 1.13.1 (code 15) to connect. Android 1.13 remains fully supported.
+
 ## [0.8.0] - 2026-12-13
 
 ### Chat transport

@@ -4,5 +4,5 @@ COMPATIBILITY = {
     "protocol": 3,
     "min_app_version_code": 10,
     "recommended_app_version_code": 14,
-    "max_app_version_code": 14,
+    "max_app_version_code": 15,
 }
